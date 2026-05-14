@@ -1,28 +1,24 @@
-const { chromium } = require('playwright');
+import { test, expect } from '@playwright/test';
 
-(async () => {
+test('Q1 Locked out user login validation', async ({ page }) => {
 
-    const browser = await chromium.launch({ headless: false });
-    const page = await browser.newPage();
-
+    // Go to SauceDemo
     await page.goto('https://www.saucedemo.com/');
 
+    // Login with locked_out_user
     await page.fill('#user-name', 'locked_out_user');
     await page.fill('#password', 'secret_sauce');
 
+    // Click login
     await page.click('#login-button');
 
     // Verify error message
-    const errorMessage = await page.locator('[data-test="error"]').textContent();
+    await expect(page.locator('[data-test="error"]'))
+        .toContainText('Sorry, this user has been locked out');
 
-    if (errorMessage.includes('Sorry, this user has been locked out')) {
-        console.log('Test Passed');
-    } else {
-        console.log('Test Failed');
-    }
+    console.log('Test Passed');
 
+    // Screenshot
     await page.screenshot({ path: 'locked_out_user.png' });
 
-    await browser.close();
-
-})();
+});

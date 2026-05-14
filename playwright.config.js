@@ -5,7 +5,7 @@ export default defineConfig({
 
   testDir: './tests',
 
-  fullyParallel: true,
+  fullyParallel: false,
 
   forbidOnly: !!process.env.CI,
 
@@ -18,14 +18,16 @@ export default defineConfig({
     ['allure-playwright']
   ],
 
-  use: {
+ use: {
 
-    trace: 'on-first-retry',
+  headless: false,
 
-    screenshot: 'only-on-failure',
+  trace: 'on-first-retry',
 
-    video: 'retain-on-failure'
-  },
+  screenshot: 'only-on-failure',
+
+  video: 'retain-on-failure'
+},
 
   projects: [
     {

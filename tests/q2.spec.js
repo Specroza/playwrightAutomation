@@ -1,73 +1,56 @@
-const { chromium } = require('playwright');
+import { test, expect } from '@playwright/test';
 
-(async () => {
-
-    const browser = await chromium.launch({ headless: false });
-
-    const page = await browser.newPage();
+test('Q2 Standard user checkout flow', async ({ page }) => {
 
     // Go to SauceDemo
     await page.goto('https://www.saucedemo.com/');
-    await page.waitForTimeout(2000);
 
     // Login with standard_user
     await page.fill('#user-name', 'standard_user');
-    await page.waitForTimeout(2000);
     await page.fill('#password', 'secret_sauce');
-    await page.waitForTimeout(2000);
+
+    // Click login
     await page.click('#login-button');
-    await page.waitForTimeout(2000);
 
     // Open hamburger menu
     await page.click('#react-burger-menu-btn');
-    await page.waitForTimeout(2000);
 
     // Reset App State
     await page.click('#reset_sidebar_link');
-    await page.waitForTimeout(2000);
 
     // Close menu
     await page.click('#react-burger-cross-btn');
-    await page.waitForTimeout(2000);
 
-    // Add first three items to cart
+    // Add first three products
     await page.click('#add-to-cart-sauce-labs-backpack');
-    await page.waitForTimeout(2000);
     await page.click('#add-to-cart-sauce-labs-bike-light');
-    await page.waitForTimeout(2000);
     await page.click('#add-to-cart-sauce-labs-bolt-t-shirt');
-    await page.waitForTimeout(2000);
 
     // Go to cart
     await page.click('.shopping_cart_link');
-    await page.waitForTimeout(2000);
 
     // Checkout
     await page.click('#checkout');
-    await page.waitForTimeout(2000);
 
     // Fill checkout information
     await page.fill('#first-name', 'Ayshi');
-    await page.waitForTimeout(2000);
     await page.fill('#last-name', 'Test');
-    await page.waitForTimeout(2000);
     await page.fill('#postal-code', '1234');
-    await page.waitForTimeout(2000);
 
-    // Continue to final checkout page
+    // Continue to checkout overview
     await page.click('#continue');
 
     // Verify product names
-    const item1 = await page.locator('.inventory_item_name').nth(0).textContent();
-    const item2 = await page.locator('.inventory_item_name').nth(1).textContent();
-    const item3 = await page.locator('.inventory_item_name').nth(2).textContent();
+    await expect(page.locator('.inventory_item_name').nth(0))
+        .toHaveText('Sauce Labs Backpack');
 
-    console.log('Products in checkout:');
-    console.log(item1);
-    console.log(item2);
-    console.log(item3);
+    await expect(page.locator('.inventory_item_name').nth(1))
+        .toHaveText('Sauce Labs Bike Light');
 
-    // Verify total price
+    await expect(page.locator('.inventory_item_name').nth(2))
+        .toHaveText('Sauce Labs Bolt T-Shirt');
+
+    // Verify total price exists
     const totalPrice = await page.locator('.summary_total_label').textContent();
 
     console.log('Total Price:', totalPrice);
@@ -76,30 +59,21 @@ const { chromium } = require('playwright');
     await page.click('#finish');
 
     // Verify successful order message
-    const successMessage = await page.locator('.complete-header').textContent();
+    await expect(page.locator('.complete-header'))
+        .toHaveText('Thank you for your order!');
 
-    if (successMessage.includes('Thank you for your order!')) {
-        console.log('Order Successful');
-    } else {
-        console.log('Order Failed');
-    }
+    console.log('Order Successful');
 
     // Open hamburger menu again
     await page.click('#react-burger-menu-btn');
-    await page.waitForTimeout(2000);
 
     // Reset App State again
     await page.click('#reset_sidebar_link');
-    await page.waitForTimeout(2000);
 
     // Logout
     await page.click('#logout_sidebar_link');
-    await page.waitForTimeout(2000);
 
     // Screenshot
     await page.screenshot({ path: 'standard_user_order.png' });
 
-    // Close browser
-    await browser.close();
-
-})();
+});
